@@ -108,7 +108,7 @@ val = metrics.get(uid) or metrics.get(str(uid))
 
 ### 1. Clone the repository
 ```bash
-git clone <your-repo-url>
+git clone https://github.com/mraj2100/bug_report.git
 cd bugwatch
 ```
 
@@ -127,7 +127,7 @@ pip install -r requirements.txt
 ### 4. Set your API key
 ```bash
 cp .env.example .env
-# Edit .env:  ANTHROPIC_API_KEY=sk-ant-...
+# Edit .env:  OPENAI_API_KEY=sk-...
 ```
 
 ---
@@ -202,7 +202,7 @@ Agent-to-agent handoffs are visible via the sequential node ordering in the trac
 
 | Variable | Required | Description |
 |---|---|---|
-| `ANTHROPIC_API_KEY` | ✅ Yes | Anthropic API key (`sk-ant-...`) |
+| `OPENAI_API_KEY` | ✅ Yes | OPENAI API key (`sk-...`) |
 
 ---
 
@@ -216,7 +216,7 @@ bugwatch/
 ├── README.md
 ├── agents/
 │   ├── state.py                   ← BugWatchState TypedDict
-│   └── agents.py                  ← All 6 agent nodes
+│   └── agents_main.py                  ← All 6 agent nodes
 ├── tools/
 │   └── bug_tools.py               ← 7 programmatic tools
 ├── data/
