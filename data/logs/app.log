@@ -1,0 +1,64 @@
+2026-04-01 08:12:03 INFO  [startup] PurpleMerit Analytics API v2.3.1 starting on port 8080
+2026-04-01 08:12:04 INFO  [startup] Connected to PostgreSQL 14.2 at db-primary:5432
+2026-04-01 08:12:04 INFO  [startup] Redis cache connected at cache-01:6379
+2026-04-01 08:12:05 INFO  [startup] Worker pool initialized: 8 workers
+2026-04-01 08:15:22 INFO  [api] GET /api/v2/users?page=1&page_size=10 200 12ms user_id=admin
+2026-04-01 08:15:23 INFO  [api] GET /api/v2/users?page=2&page_size=10 200 9ms user_id=admin
+2026-04-01 08:20:11 INFO  [deploy] Version 2.3.1 deployed by pipeline/ci-cd commit=a3f9c12
+2026-04-01 08:20:15 WARN  [cache] Cache miss rate elevated: 34% (threshold: 25%) — warming up
+2026-04-01 08:21:00 INFO  [api] GET /api/v2/users?page=1&page_size=10 200 15ms user_id=svc-dashboard
+2026-04-01 08:21:01 ERROR [api] GET /api/v2/users?page=1&page_size=10 500 8ms user_id=svc-reports
+Traceback (most recent call last):
+  File "/app/api/handlers.py", line 88, in handle_user_list
+    page_data = paginate_results(all_users, page=int(request.args['page']), page_size=int(request.args['page_size']))
+  File "/app/app.py", line 36, in paginate_results
+    start = page * page_size
+  Note: start=10, end=20 for page=1, page_size=10 — returning wrong slice
+  AssertionError: Expected first page to start at index 0, got index 10
+2026-04-01 08:21:02 ERROR [api] GET /api/v2/users?page=1&page_size=10 500 7ms user_id=svc-analytics
+Traceback (most recent call last):
+  File "/app/api/handlers.py", line 88, in handle_user_list
+    page_data = paginate_results(all_users, page=1, page_size=10)
+  File "/app/app.py", line 36, in paginate_results
+    start = page * page_size
+  AssertionError: Page 1 must return items[0:10], returned items[10:20]
+2026-04-01 08:21:15 WARN  [db] Slow query detected: SELECT * FROM users ORDER BY id LIMIT 10 OFFSET 0 — 210ms (threshold: 200ms)
+2026-04-01 08:21:45 INFO  [api] POST /api/v2/reports/generate 200 45ms user_id=svc-billing
+2026-04-01 08:22:01 ERROR [api] POST /api/v2/reports/generate 500 12ms user_id=svc-billing
+Traceback (most recent call last):
+  File "/app/api/handlers.py", line 142, in handle_generate_report
+    report = generate_report(user_ids=[1, 2, 3, 4, 5], metrics=metrics_dict)
+  File "/app/app.py", line 68, in generate_report
+    val = metrics.get(uid)
+  File "/app/app.py", line 72, in generate_report
+    raise ReportGenerationError(f"No metric data found for any user. Missing: {missing}")
+app.ReportGenerationError: No metric data found for any user. Missing: [1, 2, 3, 4, 5]
+  Note: metrics_dict keys are strings ("1","2",...) but uid is int — type mismatch in dict lookup
+2026-04-01 08:22:10 WARN  [memory] Heap usage at 71% — consider GC tuning (RED HERRING: unrelated to bug)
+2026-04-01 08:22:11 INFO  [api] GET /health 200 1ms
+2026-04-01 08:22:30 ERROR [api] POST /api/v2/reports/generate 500 11ms user_id=svc-dashboard
+Traceback (most recent call last):
+  File "/app/api/handlers.py", line 142, in handle_generate_report
+    report = generate_report(user_ids=int_user_ids, metrics=metrics_from_db)
+  File "/app/app.py", line 68, in generate_report
+    val = metrics.get(uid)
+  app.ReportGenerationError: No metric data found for any user. Missing: [101, 102, 103]
+2026-04-01 08:23:00 INFO  [cron] Scheduled report job started: daily-summary
+2026-04-01 08:23:01 ERROR [cron] Daily summary report FAILED — ReportGenerationError raised for 847 users
+  All user_ids from DB are integers; metrics cache keys are strings. Zero matches.
+2026-04-01 08:23:10 WARN  [db] Connection pool at 85% capacity (RED HERRING: load spike, unrelated)
+2026-04-01 08:24:00 INFO  [api] GET /api/v2/users?page=3&page_size=10 200 11ms
+2026-04-01 08:24:01 ERROR [api] GET /api/v2/users?page=1&page_size=20 500 8ms user_id=svc-export
+  AssertionError: Page 1 returned items[20:40] — expected items[0:20]
+2026-04-01 08:25:00 WARN  [ssl] TLS certificate expires in 45 days (RED HERRING: routine warning)
+2026-04-01 08:25:30 ERROR [api] GET /api/v2/users?page=1&page_size=50 500 9ms
+  paginate_results returned empty list for page=1 with 50 items — start=50, end=100, list length=50
+2026-04-01 08:26:00 INFO  [api] GET /api/v2/users?page=2&page_size=10 200 10ms (page 2 works accidentally because bug skips page 1 data)
+2026-04-01 08:26:45 ERROR [monitor] SLO BREACH: /api/v2/users error rate 68% over last 5 minutes (threshold: 1%)
+2026-04-01 08:26:46 ERROR [monitor] SLO BREACH: /api/v2/reports/generate error rate 91% over last 5 minutes
+2026-04-01 08:27:00 INFO  [oncall] PagerDuty alert triggered: HIGH — multiple endpoint SLO breaches
+2026-04-01 08:27:15 WARN  [deploy] Rollback candidate: v2.3.0 available (last stable)
+2026-04-01 08:28:00 INFO  [api] GET /health 200 1ms
+2026-04-01 08:28:30 ERROR [api] GET /api/v2/users?page=1&page_size=10 500 8ms (error rate still high)
+2026-04-01 08:29:00 INFO  [api] GET /health 200 1ms
+2026-04-01 08:30:00 INFO  [api] POST /api/v2/reports/generate 200 44ms user_id=svc-billing (string user_ids — works fine)
